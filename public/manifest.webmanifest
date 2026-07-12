@@ -1,0 +1,12 @@
+{
+  "name": "Calculadora de costos Amazon",
+  "short_name": "Costos Amazon",
+  "description": "Calcula el costo neto de productos considerando promociones de Amazon.",
+  "lang": "es-MX",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f8fa",
+  "theme_color": "#131921",
+  "icons": [{ "src": "./icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
