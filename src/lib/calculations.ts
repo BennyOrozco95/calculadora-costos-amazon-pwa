@@ -13,44 +13,72 @@ export type ProductInput = {
   threeForTwo: boolean
 }
 
+export type DiscountKey =
+  | 'couponPerUnit'
+  | 'couponTotal'
+  | 'couponPercent'
+  | 'subscribeSave'
+  | 'fiveOrMore'
+  | 'tenOrMore'
+  | 'anyFive'
+  | 'threeForTwo'
+
 export type ProductCalculation = ProductInput & {
   subtotal: number
-  discounts: {
-    couponPerUnit: number
-    couponTotal: number
-    couponPercent: number
-    subscribeSave: number
-    fiveOrMore: number
-    tenOrMore: number
-    anyFive: number
-    threeForTwo: number
-  }
+  discounts: Record<DiscountKey, number>
   totalDiscount: number
   netTotal: number
   netUnit: number
 }
 
-export const roundMoney = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100
-const percentage = (base: number, value: number) => roundMoney(base * (value / 100))
+export const discountLabels: Record<DiscountKey, string> = {
+  couponPerUnit: 'Cupón fijo por unidad',
+  couponTotal: 'Cupón fijo total',
+  couponPercent: 'Cupón porcentual',
+  subscribeSave: 'Planea y Ahorra',
+  fiveOrMore: '5 unidades o más',
+  tenOrMore: '10 unidades o más',
+  anyFive: '10% en cualquier 5',
+  threeForTwo: 'Promoción 3x2',
+}
 
-/** All percentage discounts are independent and are calculated from the original subtotal. */
+const nonNegativeNumber = (value: number) => Math.max(0, Number(value) || 0)
+
+/** Rounds monetary values to two decimal places, avoiding common floating point errors. */
+export const roundMoney = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100
+const percentage = (base: number, value: number) => roundMoney(base * (nonNegativeNumber(value) / 100))
+
+/**
+ * Promotions are intentionally independent: every percentage applies to the
+ * original subtotal, rather than to a previously discounted amount.
+ */
 export function calculateProduct(input: ProductInput): ProductCalculation {
-  const unitPrice = Math.max(0, Number(input.unitPrice) || 0)
-  const quantity = Math.max(0, Math.floor(Number(input.quantity) || 0))
+  const unitPrice = nonNegativeNumber(input.unitPrice)
+  const quantity = Math.floor(nonNegativeNumber(input.quantity))
   const subtotal = roundMoney(unitPrice * quantity)
-  const discounts = {
-    couponPerUnit: roundMoney(Math.max(0, input.fixedCouponPerUnit || 0) * quantity),
-    couponTotal: roundMoney(Math.max(0, input.fixedCouponTotal || 0)),
-    couponPercent: percentage(subtotal, Math.max(0, input.percentCoupon || 0)),
-    subscribeSave: percentage(subtotal, Math.max(0, input.subscribeSavePercent || 0)),
-    fiveOrMore: percentage(subtotal, Math.max(0, input.fiveOrMorePercent || 0)),
-    tenOrMore: percentage(subtotal, Math.max(0, input.tenOrMorePercent || 0)),
-    anyFive: percentage(subtotal, Math.max(0, input.anyFivePercent || 0)),
+  const discounts: Record<DiscountKey, number> = {
+    couponPerUnit: roundMoney(nonNegativeNumber(input.fixedCouponPerUnit) * quantity),
+    couponTotal: roundMoney(nonNegativeNumber(input.fixedCouponTotal)),
+    couponPercent: percentage(subtotal, input.percentCoupon),
+    subscribeSave: percentage(subtotal, input.subscribeSavePercent),
+    fiveOrMore: percentage(subtotal, input.fiveOrMorePercent),
+    tenOrMore: percentage(subtotal, input.tenOrMorePercent),
+    anyFive: percentage(subtotal, input.anyFivePercent),
     threeForTwo: input.threeForTwo ? roundMoney(Math.floor(quantity / 3) * unitPrice) : 0,
   }
   const totalDiscount = roundMoney(Object.values(discounts).reduce((sum, value) => sum + value, 0))
   const netTotal = roundMoney(Math.max(0, subtotal - totalDiscount))
-  return { ...input, unitPrice, quantity, subtotal, discounts, totalDiscount, netTotal, netUnit: quantity ? roundMoney(netTotal / quantity) : 0 }
+
+  return {
+    ...input,
+    unitPrice,
+    quantity,
+    subtotal,
+    discounts,
+    totalDiscount,
+    netTotal,
+    netUnit: quantity > 0 ? roundMoney(netTotal / quantity) : 0,
+  }
 }
 
 export function calculateOrder(products: ProductInput[]) {
