@@ -6,11 +6,15 @@ Aplicación web progresiva para estimar el costo neto de una orden de Amazon Mé
 
 - Cupón fijo por unidad y cupón fijo total.
 - Cupón porcentual.
-- Planea y Ahorra.
-- Descuentos de 5 unidades o más, 10 unidades o más y 10% en cualquier 5.
+- Planea y Ahorra (5%).
+- Descuento de 5 unidades o más (5%).
+- Descuento de 10 unidades o más (10%).
+- 10% en cualquier 5 (10%).
 - Promoción 3x2.
 
-Los descuentos son acumulables e independientes: cada descuento porcentual se calcula sobre el subtotal original de su producto (`precio base × cantidad`). Los importes se redondean a centavos. La promoción 3x2 descuenta una unidad por cada grupo completo de tres.
+Las promociones de porcentaje fijo se activan con una casilla; solo los cupones variables requieren capturar un valor. Los descuentos son acumulables e independientes: cada descuento porcentual se calcula sobre el subtotal original de su producto (`precio base × cantidad`). Los importes se redondean a centavos. La promoción 3x2 descuenta una unidad por cada grupo completo de tres.
+
+El botón **Ver lista compacta** muestra únicamente el nombre de cada producto y su costo neto promedio unitario, listo para copiar o capturar.
 
 ## Ejecutar localmente
 

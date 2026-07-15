@@ -13,6 +13,19 @@ export type ProductInput = {
   threeForTwo: boolean
 }
 
+export type FixedPromotionField =
+  | 'subscribeSavePercent'
+  | 'fiveOrMorePercent'
+  | 'tenOrMorePercent'
+  | 'anyFivePercent'
+
+export const fixedPromotionPercentages: Record<FixedPromotionField, number> = {
+  subscribeSavePercent: 5,
+  fiveOrMorePercent: 5,
+  tenOrMorePercent: 10,
+  anyFivePercent: 10,
+}
+
 export type DiscountKey =
   | 'couponPerUnit'
   | 'couponTotal'

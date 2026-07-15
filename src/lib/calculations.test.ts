@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { calculateOrder, calculateProduct, roundMoney, type ProductInput } from './calculations'
+import { calculateOrder, calculateProduct, fixedPromotionPercentages, roundMoney, type ProductInput } from './calculations'
 
 const product = (overrides: Partial<ProductInput> = {}): ProductInput => ({
   id: '1', name: 'Producto', unitPrice: 100, quantity: 1,
@@ -8,6 +8,14 @@ const product = (overrides: Partial<ProductInput> = {}): ProductInput => ({
 })
 
 describe('cálculos de promociones', () => {
+  it('define los porcentajes fijos de las promociones seleccionables', () => {
+    expect(fixedPromotionPercentages).toEqual({
+      subscribeSavePercent: 5,
+      fiveOrMorePercent: 5,
+      tenOrMorePercent: 10,
+      anyFivePercent: 10,
+    })
+  })
   it('calcula descuentos porcentuales independientes sobre el subtotal base', () => {
     const result = calculateProduct(product({ quantity: 5, subscribeSavePercent: 10, fiveOrMorePercent: 5 }))
     expect(result.discounts.subscribeSave).toBe(50)

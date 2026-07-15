@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ProductCard } from './components/ProductCard'
-import { calculateOrder, discountLabels, type ProductInput } from './lib/calculations'
+import {
+  calculateOrder,
+  discountLabels,
+  fixedPromotionPercentages,
+  type ProductInput,
+} from './lib/calculations'
 import './styles.css'
 
 const STORAGE_KEY = 'amazon-costs-products'
@@ -21,11 +26,27 @@ const emptyProduct = (): ProductInput => ({
   threeForTwo: false,
 })
 
+const normalizeProduct = (stored: Partial<ProductInput>): ProductInput => ({
+  ...emptyProduct(),
+  ...stored,
+  id: typeof stored.id === 'string' && stored.id ? stored.id : emptyProduct().id,
+  subscribeSavePercent: Number(stored.subscribeSavePercent) > 0 ? fixedPromotionPercentages.subscribeSavePercent : 0,
+  fiveOrMorePercent: Number(stored.fiveOrMorePercent) > 0 ? fixedPromotionPercentages.fiveOrMorePercent : 0,
+  tenOrMorePercent: Number(stored.tenOrMorePercent) > 0 ? fixedPromotionPercentages.tenOrMorePercent : 0,
+  anyFivePercent: Number(stored.anyFivePercent) > 0 ? fixedPromotionPercentages.anyFivePercent : 0,
+})
+
 const initialProducts = (): ProductInput[] => {
   try {
     const saved = localStorage.getItem(STORAGE_KEY)
     const parsed: unknown = saved ? JSON.parse(saved) : null
-    return Array.isArray(parsed) && parsed.length > 0 ? parsed as ProductInput[] : [emptyProduct()]
+    if (!Array.isArray(parsed) || parsed.length === 0) return [emptyProduct()]
+
+    const normalized = parsed
+      .filter((item): item is Partial<ProductInput> => typeof item === 'object' && item !== null)
+      .map(normalizeProduct)
+
+    return normalized.length > 0 ? normalized : [emptyProduct()]
   } catch {
     return [emptyProduct()]
   }
@@ -35,7 +56,10 @@ const money = (value: number) => currency.format(value)
 
 export default function App() {
   const [products, setProducts] = useState<ProductInput[]>(initialProducts)
+  const [compactOpen, setCompactOpen] = useState(false)
+  const [copyFeedback, setCopyFeedback] = useState('')
   const order = useMemo(() => calculateOrder(products), [products])
+  const compactItems = order.items.filter((item) => item.name.trim() || item.unitPrice > 0)
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(products))
@@ -50,6 +74,25 @@ export default function App() {
   }
 
   const clearOrder = () => setProducts([emptyProduct()])
+
+  const openCompactView = () => {
+    setCopyFeedback('')
+    setCompactOpen(true)
+  }
+
+  const copyCompactList = async () => {
+    const text = [
+      'Costos promedio unitarios',
+      ...compactItems.map((item) => `${item.name.trim() || 'Producto sin nombre'}: ${money(item.netUnit)}`),
+    ].join('\n')
+
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopyFeedback('Lista copiada al portapapeles.')
+    } catch {
+      setCopyFeedback('No se pudo copiar. Puedes tomar una captura de esta lista.')
+    }
+  }
 
   return (
     <main>
@@ -77,6 +120,7 @@ export default function App() {
         <div className="actions">
           <button className="add" type="button" onClick={() => setProducts((items) => [...items, emptyProduct()])}>+ Agregar producto</button>
           <button className="clear" type="button" onClick={clearOrder}>Limpiar orden</button>
+          <button className="compact-button" type="button" onClick={openCompactView} disabled={compactItems.length === 0}>Ver lista compacta</button>
         </div>
       </section>
 
@@ -107,6 +151,29 @@ export default function App() {
           <strong><small>Costo neto total</small>{money(order.netTotal)}</strong>
         </div>
       </section>
+
+      {compactOpen && (
+        <div className="modal-backdrop" onClick={() => setCompactOpen(false)}>
+          <section className="compact-modal" role="dialog" aria-modal="true" aria-labelledby="compact-title" onClick={(event) => event.stopPropagation()}>
+            <div className="compact-heading">
+              <div><span className="eyebrow">Lista para captura</span><h2 id="compact-title">Costos promedio unitarios</h2></div>
+              <button className="modal-close" type="button" onClick={() => setCompactOpen(false)} aria-label="Cerrar lista">Cerrar</button>
+            </div>
+            <div className="compact-list">
+              {compactItems.map((item) => (
+                <div className="compact-row" key={item.id}>
+                  <span>{item.name.trim() || 'Producto sin nombre'}</span>
+                  <strong>{money(item.netUnit)}</strong>
+                </div>
+              ))}
+            </div>
+            <div className="compact-footer">
+              <button className="copy-button" type="button" onClick={copyCompactList}>Copiar lista</button>
+              {copyFeedback && <span role="status">{copyFeedback}</span>}
+            </div>
+          </section>
+        </div>
+      )}
     </main>
   )
 }
