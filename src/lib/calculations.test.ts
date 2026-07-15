@@ -3,7 +3,7 @@ import { calculateOrder, calculateProduct, fixedPromotionPercentages, roundMoney
 
 const product = (overrides: Partial<ProductInput> = {}): ProductInput => ({
   id: '1', name: 'Producto', unitPrice: 100, quantity: 1,
-  subscribeSavePercent: 0, fiveOrMorePercent: 0, tenOrMorePercent: 0, anyFivePercent: 0,
+  subscribeSavePercent: 0, subscribeSaveTenPercent: 0, fiveOrMorePercent: 0, tenOrMorePercent: 0, anyFivePercent: 0,
   fixedCouponPerUnit: 0, fixedCouponTotal: 0, percentCoupon: 0, threeForTwo: false, ...overrides,
 })
 
@@ -11,18 +11,21 @@ describe('cálculos de promociones', () => {
   it('define los porcentajes fijos de las promociones seleccionables', () => {
     expect(fixedPromotionPercentages).toEqual({
       subscribeSavePercent: 5,
+      subscribeSaveTenPercent: 10,
       fiveOrMorePercent: 5,
-      tenOrMorePercent: 10,
+      tenOrMorePercent: 5,
       anyFivePercent: 10,
     })
   })
   it('calcula descuentos porcentuales independientes sobre el subtotal base', () => {
-    const result = calculateProduct(product({ quantity: 5, subscribeSavePercent: 10, fiveOrMorePercent: 5 }))
-    expect(result.discounts.subscribeSave).toBe(50)
+    const result = calculateProduct(product({ quantity: 5, subscribeSavePercent: 5, subscribeSaveTenPercent: 10, fiveOrMorePercent: 5 }))
+    expect(result.discounts.subscribeSave).toBe(25)
+    expect(result.discounts.subscribeSaveTen).toBe(50)
     expect(result.discounts.fiveOrMore).toBe(25)
-    expect(result.netTotal).toBe(425)
+    expect(result.netTotal).toBe(400)
   })
   it('calcula Planea y Ahorra', () => expect(calculateProduct(product({ subscribeSavePercent: 5 })).discounts.subscribeSave).toBe(5))
+  it('calcula Planea y Ahorra 10%', () => expect(calculateProduct(product({ subscribeSaveTenPercent: 10 })).discounts.subscribeSaveTen).toBe(10))
   it('calcula el descuento de 5 unidades o más', () => expect(calculateProduct(product({ fiveOrMorePercent: 5 })).discounts.fiveOrMore).toBe(5))
   it('calcula el descuento de 10 unidades o más', () => expect(calculateProduct(product({ tenOrMorePercent: 5 })).discounts.tenOrMore).toBe(5))
   it('calcula 10% en cualquier 5', () => expect(calculateProduct(product({ anyFivePercent: 10 })).discounts.anyFive).toBe(10))
@@ -42,7 +45,7 @@ describe('cálculos de promociones', () => {
     expect(order.subtotal).toBe(986.1); expect(order.discount).toBe(439.6); expect(order.netTotal).toBe(546.5)
   })
   it('valida el caso 10% en cualquier 5', () => {
-    const result = calculateProduct(product({ quantity: 5, subscribeSavePercent: 10, fiveOrMorePercent: 5, tenOrMorePercent: 5, anyFivePercent: 10 }))
+    const result = calculateProduct(product({ quantity: 5, subscribeSaveTenPercent: 10, fiveOrMorePercent: 5, tenOrMorePercent: 5, anyFivePercent: 10 }))
     expect(result.subtotal).toBe(500); expect(result.totalDiscount).toBe(150); expect(result.netTotal).toBe(350); expect(result.netUnit).toBe(70)
   })
 })

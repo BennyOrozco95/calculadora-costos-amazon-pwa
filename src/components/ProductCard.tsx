@@ -19,7 +19,8 @@ const couponFields = [
 ] as const
 
 const fixedPromotions: Array<[FixedPromotionField, string]> = [
-  ['subscribeSavePercent', 'Planea y Ahorra'],
+  ['subscribeSavePercent', 'Planea y Ahorra 5%'],
+  ['subscribeSaveTenPercent', 'Planea y Ahorra 10%'],
   ['fiveOrMorePercent', '5 unidades o más'],
   ['tenOrMorePercent', '10 unidades o más'],
   ['anyFivePercent', '10% en cualquier 5'],

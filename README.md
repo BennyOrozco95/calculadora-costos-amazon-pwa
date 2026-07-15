@@ -6,9 +6,10 @@ Aplicación web progresiva para estimar el costo neto de una orden de Amazon Mé
 
 - Cupón fijo por unidad y cupón fijo total.
 - Cupón porcentual.
-- Planea y Ahorra (5%).
+- Planea y Ahorra 5%.
+- Planea y Ahorra 10%.
 - Descuento de 5 unidades o más (5%).
-- Descuento de 10 unidades o más (10%).
+- Descuento de 10 unidades o más (5%).
 - 10% en cualquier 5 (10%).
 - Promoción 3x2.
 

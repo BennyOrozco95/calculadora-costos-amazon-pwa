@@ -1,4 +1,4 @@
-const CACHE = 'amazon-costs-v3'
+const CACHE = 'amazon-costs-v4'
 const ASSETS = ['./', './manifest.webmanifest', './icons/icon.svg']
 
 self.addEventListener('install', (event) => {

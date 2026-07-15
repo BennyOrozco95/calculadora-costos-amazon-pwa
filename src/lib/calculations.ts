@@ -4,6 +4,7 @@ export type ProductInput = {
   unitPrice: number
   quantity: number
   subscribeSavePercent: number
+  subscribeSaveTenPercent: number
   fiveOrMorePercent: number
   tenOrMorePercent: number
   anyFivePercent: number
@@ -15,14 +16,16 @@ export type ProductInput = {
 
 export type FixedPromotionField =
   | 'subscribeSavePercent'
+  | 'subscribeSaveTenPercent'
   | 'fiveOrMorePercent'
   | 'tenOrMorePercent'
   | 'anyFivePercent'
 
 export const fixedPromotionPercentages: Record<FixedPromotionField, number> = {
   subscribeSavePercent: 5,
+  subscribeSaveTenPercent: 10,
   fiveOrMorePercent: 5,
-  tenOrMorePercent: 10,
+  tenOrMorePercent: 5,
   anyFivePercent: 10,
 }
 
@@ -31,6 +34,7 @@ export type DiscountKey =
   | 'couponTotal'
   | 'couponPercent'
   | 'subscribeSave'
+  | 'subscribeSaveTen'
   | 'fiveOrMore'
   | 'tenOrMore'
   | 'anyFive'
@@ -48,7 +52,8 @@ export const discountLabels: Record<DiscountKey, string> = {
   couponPerUnit: 'Cupón fijo por unidad',
   couponTotal: 'Cupón fijo total',
   couponPercent: 'Cupón porcentual',
-  subscribeSave: 'Planea y Ahorra',
+  subscribeSave: 'Planea y Ahorra 5%',
+  subscribeSaveTen: 'Planea y Ahorra 10%',
   fiveOrMore: '5 unidades o más',
   tenOrMore: '10 unidades o más',
   anyFive: '10% en cualquier 5',
@@ -74,6 +79,7 @@ export function calculateProduct(input: ProductInput): ProductCalculation {
     couponTotal: roundMoney(nonNegativeNumber(input.fixedCouponTotal)),
     couponPercent: percentage(subtotal, input.percentCoupon),
     subscribeSave: percentage(subtotal, input.subscribeSavePercent),
+    subscribeSaveTen: percentage(subtotal, input.subscribeSaveTenPercent),
     fiveOrMore: percentage(subtotal, input.fiveOrMorePercent),
     tenOrMore: percentage(subtotal, input.tenOrMorePercent),
     anyFive: percentage(subtotal, input.anyFivePercent),
