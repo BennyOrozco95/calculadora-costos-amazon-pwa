@@ -15,7 +15,7 @@ Aplicación web progresiva para estimar el costo neto de una orden de Amazon Mé
 
 Las promociones de porcentaje fijo se activan con una casilla; solo los cupones variables requieren capturar un valor. Los descuentos son acumulables e independientes: cada descuento porcentual se calcula sobre el subtotal original de su producto (`precio base × cantidad`). Los importes se redondean a centavos. La promoción 3x2 descuenta una unidad por cada grupo completo de tres.
 
-El botón **Ver lista compacta** muestra únicamente el nombre de cada producto y su costo neto promedio unitario, listo para copiar o capturar.
+El botón **Ver lista compacta** muestra la fecha, la cantidad de cada producto y los totales principales del pedido, listo para copiar o capturar. El botón **Descargar pedido en PDF** genera un reporte con ese resumen compacto y, a continuación, el desglose completo de la orden.
 
 ## Ejecutar localmente
 

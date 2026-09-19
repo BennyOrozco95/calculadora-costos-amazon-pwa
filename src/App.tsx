@@ -6,6 +6,7 @@ import {
   fixedPromotionPercentages,
   type ProductInput,
 } from './lib/calculations'
+import { downloadOrderPdf, formatOrderDate } from './lib/orderPdf'
 import './styles.css'
 
 const STORAGE_KEY = 'amazon-costs-products'
@@ -59,7 +60,9 @@ const money = (value: number) => currency.format(value)
 export default function App() {
   const [products, setProducts] = useState<ProductInput[]>(initialProducts)
   const [compactOpen, setCompactOpen] = useState(false)
+  const [orderDate, setOrderDate] = useState(() => new Date())
   const [copyFeedback, setCopyFeedback] = useState('')
+  const [pdfFeedback, setPdfFeedback] = useState('')
   const order = useMemo(() => calculateOrder(products), [products])
   const compactItems = order.items.filter((item) => item.name.trim() || item.unitPrice > 0)
 
@@ -78,14 +81,22 @@ export default function App() {
   const clearOrder = () => setProducts([emptyProduct()])
 
   const openCompactView = () => {
+    setOrderDate(new Date())
     setCopyFeedback('')
     setCompactOpen(true)
   }
 
   const copyCompactList = async () => {
     const text = [
-      'Costos promedio unitarios',
-      ...compactItems.map((item) => `${item.name.trim() || 'Producto sin nombre'}: ${money(item.netUnit)}`),
+      'Resumen compacto del pedido',
+      `Fecha: ${formatOrderDate(orderDate)}`,
+      '',
+      'Productos',
+      ...compactItems.map((item) => `${item.name.trim() || 'Producto sin nombre'} — Cantidad: ${item.quantity}`),
+      '',
+      `Subtotal original: ${money(order.subtotal)}`,
+      `Descuento total: -${money(order.discount)}`,
+      `Costo neto total: ${money(order.netTotal)}`,
     ].join('\n')
 
     try {
@@ -93,6 +104,24 @@ export default function App() {
       setCopyFeedback('Lista copiada al portapapeles.')
     } catch {
       setCopyFeedback('No se pudo copiar. Puedes tomar una captura de esta lista.')
+    }
+  }
+
+  const downloadPdf = () => {
+    const date = new Date()
+    setOrderDate(date)
+    setPdfFeedback('')
+    try {
+      downloadOrderPdf({
+        date,
+        items: compactItems,
+        subtotal: order.subtotal,
+        discount: order.discount,
+        netTotal: order.netTotal,
+      })
+      setPdfFeedback('PDF descargado correctamente.')
+    } catch {
+      setPdfFeedback('No se pudo generar el PDF. Intenta de nuevo.')
     }
   }
 
@@ -123,6 +152,8 @@ export default function App() {
           <button className="add" type="button" onClick={() => setProducts((items) => [...items, emptyProduct()])}>+ Agregar producto</button>
           <button className="clear" type="button" onClick={clearOrder}>Limpiar orden</button>
           <button className="compact-button" type="button" onClick={openCompactView} disabled={compactItems.length === 0}>Ver lista compacta</button>
+          <button className="pdf-button" type="button" onClick={downloadPdf} disabled={compactItems.length === 0}>Descargar pedido en PDF</button>
+          {pdfFeedback && <span className="action-feedback" role="status">{pdfFeedback}</span>}
         </div>
       </section>
 
@@ -158,19 +189,27 @@ export default function App() {
         <div className="modal-backdrop" onClick={() => setCompactOpen(false)}>
           <section className="compact-modal" role="dialog" aria-modal="true" aria-labelledby="compact-title" onClick={(event) => event.stopPropagation()}>
             <div className="compact-heading">
-              <div><span className="eyebrow">Lista para captura</span><h2 id="compact-title">Costos promedio unitarios</h2></div>
+              <div><span className="eyebrow">Vista rápida</span><h2 id="compact-title">Resumen compacto del pedido</h2></div>
               <button className="modal-close" type="button" onClick={() => setCompactOpen(false)} aria-label="Cerrar lista">Cerrar</button>
             </div>
+            <div className="compact-date"><span>Fecha</span><strong>{formatOrderDate(orderDate)}</strong></div>
             <div className="compact-list">
+              <div className="compact-row compact-table-heading"><span>Producto</span><strong>Cantidad</strong></div>
               {compactItems.map((item) => (
                 <div className="compact-row" key={item.id}>
                   <span>{item.name.trim() || 'Producto sin nombre'}</span>
-                  <strong>{money(item.netUnit)}</strong>
+                  <strong>{item.quantity}</strong>
                 </div>
               ))}
             </div>
+            <div className="compact-totals">
+              <div><span>Subtotal original</span><strong>{money(order.subtotal)}</strong></div>
+              <div className="compact-discount"><span>Descuento total</span><strong>−{money(order.discount)}</strong></div>
+              <div className="compact-net"><span>Costo neto total</span><strong>{money(order.netTotal)}</strong></div>
+            </div>
             <div className="compact-footer">
               <button className="copy-button" type="button" onClick={copyCompactList}>Copiar lista</button>
+              <button className="pdf-button" type="button" onClick={downloadPdf}>Descargar PDF</button>
               {copyFeedback && <span role="status">{copyFeedback}</span>}
             </div>
           </section>

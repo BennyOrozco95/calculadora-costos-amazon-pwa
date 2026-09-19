@@ -27,11 +27,13 @@ input:focus { outline: 3px solid #ff990055; border-color: #c87500; }
 .promotion-toggle strong { color: #273442; }
 .promotion-toggle small { color: #65717c; font-weight: 500; line-height: 1.3; }
 .actions { display: flex; gap: 12px; flex-wrap: wrap; margin: 10px 0; }
-.add, .clear, .remove, .compact-button, .copy-button, .modal-close { border: 0; border-radius: 8px; font-weight: 750; }
+.add, .clear, .remove, .compact-button, .copy-button, .pdf-button, .modal-close { border: 0; border-radius: 8px; font-weight: 750; }
 .add { background: #ff9900; color: #131921; padding: 12px 17px; }
 .clear { background: #edf0f2; color: #36434e; padding: 12px 17px; }
 .compact-button, .copy-button { background: #131921; color: white; padding: 12px 17px; }
-.compact-button:disabled { cursor: not-allowed; opacity: .45; }
+.pdf-button { background: #fff4df; color: #7d4600; border: 1px solid #e59a2f; padding: 11px 16px; }
+.compact-button:disabled, .pdf-button:disabled { cursor: not-allowed; opacity: .45; }
+.action-feedback { align-self: center; color: #52606d; font-size: .86rem; }
 .remove { padding: 8px 11px; color: #a12622; background: #fff0ef; }
 .results { margin-top: 32px; }
 .result-item { border-top: 1px solid #e5e9ed; padding: 18px 0; display: grid; grid-template-columns: minmax(180px, 1fr) minmax(220px, 1.2fr) minmax(155px, .7fr); gap: 24px; align-items: start; }
@@ -55,12 +57,23 @@ input:focus { outline: 3px solid #ff990055; border-color: #c87500; }
 .compact-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
 .compact-heading h2 { margin: 4px 0 18px; }
 .modal-close { padding: 8px 11px; background: #edf0f2; color: #36434e; }
+.compact-date { display: flex; justify-content: space-between; gap: 18px; align-items: baseline; margin: 2px 0 16px; padding: 12px 14px; border-radius: 9px; background: #fff6e7; }
+.compact-date span { color: #65717c; font-size: .82rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.compact-date strong { color: #273442; text-align: right; }
 .compact-list { border-top: 2px solid #131921; border-bottom: 2px solid #131921; }
 .compact-row { display: flex; justify-content: space-between; align-items: baseline; gap: 18px; padding: 14px 2px; border-bottom: 1px solid #e2e6ea; }
 .compact-row:last-child { border-bottom: 0; }
 .compact-row span { color: #273442; }
 .compact-row strong { color: #a12622; font-size: 1.1rem; white-space: nowrap; }
+.compact-table-heading { padding: 9px 2px; background: #f4f6f8; }
+.compact-table-heading span, .compact-table-heading strong { color: #52606d; font-size: .78rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+.compact-totals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
+.compact-totals div { display: grid; gap: 5px; padding: 12px; background: #f4f6f8; border: 1px solid #e2e6ea; border-radius: 9px; }
+.compact-totals span { color: #65717c; font-size: .75rem; font-weight: 700; }
+.compact-totals strong { font-size: 1.02rem; font-variant-numeric: tabular-nums; }
+.compact-totals .compact-discount strong, .compact-totals .compact-net strong { color: #a12622; }
+.compact-totals .compact-net { background: #fff6e7; border-color: #f0c67c; }
 .compact-footer { display: flex; align-items: center; gap: 13px; flex-wrap: wrap; margin-top: 18px; }
 .compact-footer span { color: #52606d; font-size: .86rem; }
 @media (max-width: 760px) { main { padding: 28px 13px 56px; } .fields, .promotion-grid { grid-template-columns: 1fr 1fr; } .result-item { grid-template-columns: 1fr; gap: 12px; } .net-result { text-align: left; } .grand-total { grid-template-columns: 1fr; } .product-card, .results { padding: 17px; } }
-@media (max-width: 480px) { .fields, .promotion-grid { grid-template-columns: 1fr; } .compact-modal { padding: 18px; } .compact-heading { display: block; } .modal-close { position: absolute; top: 28px; right: 28px; } }
+@media (max-width: 480px) { .fields, .promotion-grid { grid-template-columns: 1fr; } .compact-modal { padding: 18px; } .compact-heading { display: block; } .modal-close { position: absolute; top: 28px; right: 28px; } .compact-totals { grid-template-columns: 1fr; } }
