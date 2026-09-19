@@ -26,6 +26,7 @@ describe('reporte PDF del pedido', () => {
 
     expect(source.startsWith('%PDF-1.4')).toBe(true)
     expect(source).toContain('/Type /Catalog')
+    expect(source).toContain('<2438352e3030>')
     expect(source).toContain('%%EOF')
   })
 

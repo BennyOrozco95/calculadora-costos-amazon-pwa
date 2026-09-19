@@ -92,7 +92,7 @@ export default function App() {
       `Fecha: ${formatOrderDate(orderDate)}`,
       '',
       'Productos',
-      ...compactItems.map((item) => `${item.name.trim() || 'Producto sin nombre'} — Cantidad: ${item.quantity}`),
+      ...compactItems.map((item) => `${item.name.trim() || 'Producto sin nombre'} — Cantidad: ${item.quantity} — Promedio unitario: ${money(item.netUnit)}`),
       '',
       `Subtotal original: ${money(order.subtotal)}`,
       `Descuento total: -${money(order.discount)}`,
@@ -194,11 +194,12 @@ export default function App() {
             </div>
             <div className="compact-date"><span>Fecha</span><strong>{formatOrderDate(orderDate)}</strong></div>
             <div className="compact-list">
-              <div className="compact-row compact-table-heading"><span>Producto</span><strong>Cantidad</strong></div>
+              <div className="compact-row compact-table-heading"><span>Producto</span><strong>Cantidad</strong><strong>Promedio unitario</strong></div>
               {compactItems.map((item) => (
                 <div className="compact-row" key={item.id}>
                   <span>{item.name.trim() || 'Producto sin nombre'}</span>
                   <strong>{item.quantity}</strong>
+                  <strong>{money(item.netUnit)}</strong>
                 </div>
               ))}
             </div>

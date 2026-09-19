@@ -61,10 +61,10 @@ input:focus { outline: 3px solid #ff990055; border-color: #c87500; }
 .compact-date span { color: #65717c; font-size: .82rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
 .compact-date strong { color: #273442; text-align: right; }
 .compact-list { border-top: 2px solid #131921; border-bottom: 2px solid #131921; }
-.compact-row { display: flex; justify-content: space-between; align-items: baseline; gap: 18px; padding: 14px 2px; border-bottom: 1px solid #e2e6ea; }
+.compact-row { display: grid; grid-template-columns: minmax(0, 1fr) 90px 150px; align-items: baseline; gap: 14px; padding: 14px 2px; border-bottom: 1px solid #e2e6ea; }
 .compact-row:last-child { border-bottom: 0; }
 .compact-row span { color: #273442; }
-.compact-row strong { color: #a12622; font-size: 1.1rem; white-space: nowrap; }
+.compact-row strong { color: #a12622; font-size: 1.1rem; text-align: right; white-space: nowrap; }
 .compact-table-heading { padding: 9px 2px; background: #f4f6f8; }
 .compact-table-heading span, .compact-table-heading strong { color: #52606d; font-size: .78rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
 .compact-totals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
@@ -76,4 +76,4 @@ input:focus { outline: 3px solid #ff990055; border-color: #c87500; }
 .compact-footer { display: flex; align-items: center; gap: 13px; flex-wrap: wrap; margin-top: 18px; }
 .compact-footer span { color: #52606d; font-size: .86rem; }
 @media (max-width: 760px) { main { padding: 28px 13px 56px; } .fields, .promotion-grid { grid-template-columns: 1fr 1fr; } .result-item { grid-template-columns: 1fr; gap: 12px; } .net-result { text-align: left; } .grand-total { grid-template-columns: 1fr; } .product-card, .results { padding: 17px; } }
-@media (max-width: 480px) { .fields, .promotion-grid { grid-template-columns: 1fr; } .compact-modal { padding: 18px; } .compact-heading { display: block; } .modal-close { position: absolute; top: 28px; right: 28px; } .compact-totals { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .fields, .promotion-grid { grid-template-columns: 1fr; } .compact-modal { padding: 18px; } .compact-heading { display: block; } .modal-close { position: absolute; top: 28px; right: 28px; } .compact-row { grid-template-columns: minmax(0, 1fr) 62px 108px; gap: 7px; } .compact-row strong { font-size: .96rem; } .compact-table-heading span, .compact-table-heading strong { font-size: .65rem; } .compact-totals { grid-template-columns: 1fr; } }

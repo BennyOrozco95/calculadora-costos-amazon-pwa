@@ -150,17 +150,19 @@ const drawCompactTable = (document: OrderPdfDocument, items: ProductCalculation[
   document.ensureSpace(34)
   document.page.rect(MARGIN, document.y, PAGE_WIDTH - MARGIN * 2, 26, NAVY)
   document.page.text('Producto', MARGIN + 10, document.y + 17, 9, { bold: true, fill: [1, 1, 1] })
-  document.page.text('Cantidad', PAGE_WIDTH - MARGIN - 10, document.y + 17, 9, { bold: true, fill: [1, 1, 1], align: 'right' })
+  document.page.text('Cantidad', PAGE_WIDTH - MARGIN - 145, document.y + 17, 9, { bold: true, fill: [1, 1, 1], align: 'right' })
+  document.page.text('Promedio unitario', PAGE_WIDTH - MARGIN - 10, document.y + 17, 9, { bold: true, fill: [1, 1, 1], align: 'right' })
   document.y += 26
 
   items.forEach((item, index) => {
     const name = item.name.trim() || 'Producto sin nombre'
-    const lines = wrapText(name, PAGE_WIDTH - MARGIN * 2 - 105, 10)
+    const lines = wrapText(name, PAGE_WIDTH - MARGIN * 2 - 220, 10)
     const rowHeight = Math.max(30, lines.length * 13 + 12)
     document.ensureSpace(rowHeight + 28)
     if (index % 2 === 1) document.page.rect(MARGIN, document.y, PAGE_WIDTH - MARGIN * 2, rowHeight, SOFT)
     lines.forEach((line, lineIndex) => document.page.text(line, MARGIN + 10, document.y + 19 + lineIndex * 13, 10))
-    document.page.text(String(item.quantity), PAGE_WIDTH - MARGIN - 10, document.y + 19, 10, { bold: true, align: 'right' })
+    document.page.text(String(item.quantity), PAGE_WIDTH - MARGIN - 145, document.y + 19, 10, { bold: true, align: 'right' })
+    document.page.text(money(item.netUnit), PAGE_WIDTH - MARGIN - 10, document.y + 19, 10, { bold: true, fill: RED, align: 'right' })
     document.page.line(MARGIN, document.y + rowHeight, PAGE_WIDTH - MARGIN, document.y + rowHeight)
     document.y += rowHeight
   })
